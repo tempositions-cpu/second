@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tempositions — Build the Team Behind Your Growth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #C9A86C;
+      --charcoal: #111009;
+      --off-white: #F2EDE6;
+    }
+
+    html, body {
+      width: 100%;
+      background: var(--charcoal);
+      font-family: 'Inter', -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── HEADER ── */
+    #site-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.75rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--off-white);
+      text-decoration: none;
+      pointer-events: all;
+    }
+
+    .brand span { color: var(--gold); }
+
+    .header-nav {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+      pointer-events: all;
+    }
+
+    .header-nav a {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(242,237,230,0.45);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .header-nav a:hover { color: var(--off-white); }
+
+    /* ── SCROLL CONTAINER ── */
+    #scroll-container {
+      height: 600vh;
+      position: relative;
+    }
+
+    /* ── STICKY FRAME ── */
+    #sticky-frame {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--charcoal);
+    }
+
+    /* ── CANVAS ── */
+    #office-canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      /* CSS size fills container; JS sets pixel resolution */
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ── CINEMATIC OVERLAYS ── */
+    .letterbox {
+      position: absolute;
+      left: 0; right: 0;
+      height: 7vh;
+      background: var(--charcoal);
+      z-index: 10;
+      pointer-events: none;
+    }
+    .letterbox-top    { top: 0; }
+    .letterbox-bottom { bottom: 0; }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(8,6,4,0.5) 100%);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .bottom-fade {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 52%;
+      background: linear-gradient(to top, rgba(12,9,7,0.82) 0%, transparent 100%);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* ── TEXT OVERLAY ── */
+    #text-layer {
+      position: absolute;
+      bottom: 13vh;
+      left: 0; right: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .copy-block {
+      position: absolute;
+      bottom: 0;
+      left: 8vw;
+      max-width: 580px;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .copy-label {
+      display: block;
+      font-size: 0.6rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.9rem;
+    }
+
+    .copy-headline {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      font-weight: 500;
+      line-height: 1.1;
+      color: var(--off-white);
+      margin-bottom: 1.1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .copy-body {
+      font-size: 0.88rem;
+      line-height: 1.85;
+      color: rgba(242,237,230,0.65);
+      font-weight: 300;
+      max-width: 460px;
+    }
+
+    .copy-cta {
+      display: inline-block;
+      margin-top: 1.8rem;
+      padding: 0.85rem 2.2rem;
+      border: 1px solid rgba(201,168,108,0.5);
+      color: var(--gold);
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background 0.3s, color 0.3s;
+      pointer-events: all;
+    }
+    .copy-cta:hover { background: var(--gold); color: var(--charcoal); }
+
+    /* ── PROGRESS BAR ── */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0%;
+      background: var(--gold);
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    /* ── SCROLL CUE ── */
+    #scroll-cue {
+      position: absolute;
+      bottom: 10vh;
+      right: 5vw;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .scroll-cue-label {
+      font-size: 0.57rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(201,168,108,0.45);
+      writing-mode: vertical-lr;
+    }
+
+    .scroll-cue-line {
+      width: 1px;
+      height: 44px;
+      background: rgba(201,168,108,0.18);
+      position: relative;
+      overflow: hidden;
+    }
+    .scroll-cue-line::after {
+      content: '';
+      position: absolute;
+      top: -100%; left: 0;
+      width: 100%; height: 100%;
+      background: var(--gold);
+      animation: scrollPulse 1.9s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      from { top: -100%; }
+      to   { top:  100%; }
+    }
+
+    /* ── LOADING SCREEN ── */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--charcoal);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      transition: opacity 0.9s ease;
+    }
+    #loading-screen.fade-out { opacity: 0; pointer-events: none; }
+
+    .loading-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 2.8rem;
+    }
+
+    .loading-track {
+      width: 200px;
+      height: 1px;
+      background: rgba(255,255,255,0.08);
+    }
+    .loading-fill {
+      height: 100%;
+      background: var(--gold);
+      width: 0%;
+      transition: width 0.2s linear;
+    }
+    .loading-pct {
+      margin-top: 1.2rem;
+      font-size: 0.63rem;
+      letter-spacing: 0.22em;
+      color: rgba(255,255,255,0.2);
+    }
+
+    /* ── BELOW FOLD ── */
+    #below-fold {
+      background: #0d0b09;
+      padding: 9rem 10vw;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+
+    .bf-label {
+      display: block;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.4rem;
+    }
+    .bf-headline {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--off-white);
+      margin-bottom: 1.8rem;
+    }
+    .bf-body {
+      font-size: 0.91rem;
+      line-height: 1.88;
+      color: rgba(242,237,230,0.5);
+      font-weight: 300;
+      margin-bottom: 2.5rem;
+    }
+    .bf-cta {
+      display: inline-block;
+      padding: 1rem 2.8rem;
+      background: var(--gold);
+      color: var(--charcoal);
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background 0.3s;
+    }
+    .bf-cta:hover { background: #d4b57c; }
+
+    .bf-stats { display: flex; flex-direction: column; gap: 3rem; }
+
+    .stat {
+      border-left: 1px solid rgba(201,168,108,0.25);
+      padding-left: 2rem;
+    }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.9rem;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 0.45rem;
+    }
+    .stat-desc {
+      font-size: 0.76rem;
+      color: rgba(242,237,230,0.38);
+      letter-spacing: 0.08em;
+    }
+
+    /* ── FOOTER ── */
+    #site-footer {
+      background: #080604;
+      padding: 2.5rem 10vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+    .footer-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(242,237,230,0.28);
+    }
+    .footer-copy {
+      font-size: 0.66rem;
+      color: rgba(242,237,230,0.18);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── MOBILE ── */
+    @media (max-width: 768px) {
+      #site-header { padding: 1.25rem 1.5rem; }
+      .header-nav { display: none; }
+      #below-fold { grid-template-columns: 1fr; gap: 3rem; padding: 5rem 8vw; }
+      .copy-block { left: 6vw; max-width: 88vw; }
+      .copy-headline { font-size: clamp(1.7rem, 5vw, 2.4rem); }
+    }
+
+    /* ── REDUCED MOTION ── */
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-cue-line::after { animation: none; }
+      #loading-screen { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="loading-brand">Tempo<span style="color:var(--off-white)">sitions</span></div>
+  <div class="loading-track"><div class="loading-fill" id="loading-fill"></div></div>
+  <div class="loading-pct" id="loading-pct">0%</div>
+</div>
+
+<div id="progress-bar"></div>
+
+<header id="site-header">
+  <a href="#" class="brand">Tempo<span>sitions</span></a>
+  <nav><ul class="header-nav">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#approach">Approach</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul></nav>
+</header>
+
+<div id="scroll-container">
+  <div id="sticky-frame">
+
+    <canvas id="office-canvas"></canvas>
+
+    <div class="letterbox letterbox-top"></div>
+    <div class="letterbox letterbox-bottom"></div>
+    <div class="vignette"></div>
+    <div class="bottom-fade"></div>
+
+    <div id="text-layer">
+      <div class="copy-block" id="copy-0">
+        <span class="copy-label">Building the team behind the business</span>
+        <h1 class="copy-headline">Build the Team<br>Behind Your Next<br>Stage of Growth.</h1>
+        <p class="copy-body">Every ambitious business begins with a vision. What separates the ones that reach it is who shows up to help build it.</p>
+      </div>
+      <div class="copy-block" id="copy-1">
+        <span class="copy-label">Early Stage</span>
+        <h2 class="copy-headline">Every Great Business<br>Starts with an<br>Empty Room.</h2>
+        <p class="copy-body">What you build it into depends entirely on who you bring in. We find the people who make the difference — from day one.</p>
+      </div>
+      <div class="copy-block" id="copy-2">
+        <span class="copy-label">Laying the Foundation</span>
+        <h2 class="copy-headline">Turn Momentum<br>Into Infrastructure.</h2>
+        <p class="copy-body">Staffing is not just about filling seats. It is about adding the talent that helps your business expand, operate more effectively, and present itself like the company it is becoming.</p>
+      </div>
+      <div class="copy-block" id="copy-3">
+        <span class="copy-label">Adding Capability</span>
+        <h2 class="copy-headline">Growth Happens<br>One Great Hire<br>at a Time.</h2>
+        <p class="copy-body">Each new person represents a new capability — a new area of strength, a new reason clients and partners take notice. Build deliberately. Build with confidence.</p>
+      </div>
+      <div class="copy-block" id="copy-4">
+        <span class="copy-label">Scaling with Confidence</span>
+        <h2 class="copy-headline">Add the People Who<br>Help Your Business<br>Operate at Full Strength.</h2>
+        <p class="copy-body">With the right staffing partner, you gain more than headcount. You gain the operational confidence to pursue bigger opportunities and deliver at a higher level.</p>
+      </div>
+      <div class="copy-block" id="copy-5">
+        <span class="copy-label">Growth Realized</span>
+        <h2 class="copy-headline">From Lean<br>to Fully Built.</h2>
+        <p class="copy-body">This is what growth looks like — not just a larger team, but a more capable, credible, and fully operational organization, ready for what comes next.</p>
+        <a href="#contact" class="copy-cta">Start Building Your Team</a>
+      </div>
+    </div>
+
+    <div id="scroll-cue">
+      <span class="scroll-cue-label">Scroll</span>
+      <div class="scroll-cue-line"></div>
+    </div>
+
+  </div>
+</div>
+
+<section id="below-fold">
+  <div>
+    <span class="bf-label">The Staffing Partner That Scales with You</span>
+    <h2 class="bf-headline">We Help Businesses Build Real Operational Capacity.</h2>
+    <p class="bf-body">From your first strategic hire to your fifteenth, Tempositions brings the expertise, network, and process to match you with talent that fits — in skill, in culture, and in ambition. Whether you are building a team from the ground up or expanding into new capabilities, we partner with you at every stage of growth.</p>
+    <a href="#contact" class="bf-cta">Start the Conversation</a>
+  </div>
+  <div class="bf-stats">
+    <div class="stat"><div class="stat-num">25+</div><div class="stat-desc">Years placing top talent</div></div>
+    <div class="stat"><div class="stat-num">94%</div><div class="stat-desc">Client retention rate</div></div>
+    <div class="stat"><div class="stat-num">10k+</div><div class="stat-desc">Professionals placed</div></div>
+  </div>
+</section>
+
+<footer id="site-footer" id="contact">
+  <div class="footer-brand">Tempositions</div>
+  <div class="footer-copy">© 2025 Tempositions. All rights reserved.</div>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// ── CONFIG ────────────────────────────────────────────
+const TOTAL   = 240;
+const MIN_LOAD = 30;  // frames before experience unlocks
+
+// ── ELEMENTS ──────────────────────────────────────────
+const canvas    = document.getElementById('office-canvas');
+const ctx       = canvas.getContext('2d');
+const progBar   = document.getElementById('progress-bar');
+const scrollCue = document.getElementById('scroll-cue');
+const loadScreen= document.getElementById('loading-screen');
+const loadFill  = document.getElementById('loading-fill');
+const loadPct   = document.getElementById('loading-pct');
+
+// ── STATE ─────────────────────────────────────────────
+const imgs       = new Array(TOTAL).fill(null);
+let loadedCount  = 0;
+let ready        = false;
+let currentFrame = 0;
+let targetFrame  = 0;
+
+// ── HELPERS ───────────────────────────────────────────
+const pad = n => String(n).padStart(3, '0');
+
+function resizeCanvas() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+  renderFrame(currentFrame);
+}
+window.addEventListener('resize', resizeCanvas);
+
+// Draw img onto canvas with object-fit:cover behaviour
+function drawImg(img) {
+  if (!img || !img.naturalWidth) return;
+  const cw = canvas.width, ch = canvas.height;
+  const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+  const dw = img.naturalWidth  * scale;
+  const dh = img.naturalHeight * scale;
+  ctx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+}
+
+// Find nearest earlier frame that is loaded
+function nearestLoaded(idx) {
+  for (let i = idx; i >= 0; i--) {
+    const f = imgs[i];
+    if (f && f.complete && f.naturalWidth) return f;
+  }
+  return null;
+}
+
+function renderFrame(idx) {
+  const img = nearestLoaded(idx);
+  if (img) { drawImg(img); currentFrame = idx; }
+}
+
+// ── PHASE 4 — CINEMATIC EASING ────────────────────────
+// Early scroll → many frames (time-lapse feel)
+// Late  scroll → fewer frames (real-time feel)
+//
+// Curve: easeOutQuart  — very fast ramp, long slow tail
+// At p=0.40 → ~87% of frames already shown
+// At p=0.70 → ~97% of frames shown
+// Last 30% of scroll covers only the final ~8% of frames
+function progressToFrame(p) {
+  const eased = 1 - Math.pow(1 - p, 3.5);
+  return Math.min(Math.floor(eased * TOTAL), TOTAL - 1);
+}
+
+// ── rAF DRAW LOOP ─────────────────────────────────────
+function tick() {
+  if (targetFrame !== currentFrame) renderFrame(targetFrame);
+  requestAnimationFrame(tick);
+}
+
+// ── COPY BLOCKS ───────────────────────────────────────
+const blocks = Array.from({ length: 6 }, (_, i) =>
+  document.getElementById(`copy-${i}`)
+);
+
+// [start, end] as scroll progress fractions
+const ranges = [
+  [0.00, 0.14],
+  [0.14, 0.30],
+  [0.30, 0.46],
+  [0.46, 0.62],
+  [0.62, 0.78],
+  [0.78, 1.00],
+];
+
+let activeCopy = -1;
+
+function showCopy(i) {
+  if (i === activeCopy) return;
+
+  // Fade out previous
+  if (activeCopy >= 0) {
+    gsap.to(blocks[activeCopy], {
+      opacity: 0, y: 10, duration: 0.35,
+      ease: 'power2.in',
+      onComplete: () => { blocks[activeCopy].style.visibility = 'hidden'; }
+    });
+  }
+
+  // Fade in next
+  blocks[i].style.visibility = 'visible';
+  gsap.fromTo(blocks[i],
+    { opacity: 0, y: 18 },
+    { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out', delay: 0.15 }
+  );
+
+  activeCopy = i;
+}
+
+function updateCopy(p) {
+  for (let i = 0; i < ranges.length; i++) {
+    if (p >= ranges[i][0] && p < ranges[i][1]) { showCopy(i); return; }
+  }
+  showCopy(5);
+}
+
+// ── SCROLLTRIGGER (Phase 3 + 4) ───────────────────────
+function initScrollTrigger() {
+  ScrollTrigger.create({
+    trigger : '#scroll-container',
+    start   : 'top top',
+    end     : 'bottom bottom',
+    scrub   : 1.2,           // smooth 1.2s lag — cinematic weight
+    onUpdate(self) {
+      const p = self.progress;
+
+      // Frame
+      targetFrame = progressToFrame(p);
+
+      // Progress bar
+      gsap.set(progBar, { width: (p * 100) + '%' });
+
+      // Scroll cue
+      gsap.set(scrollCue, { autoAlpha: p > 0.02 ? 0 : 1 });
+
+      // Copy
+      updateCopy(p);
+    }
+  });
+}
+
+// ── PRELOAD ───────────────────────────────────────────
+function preloadAll() {
+  // Reduced-motion: skip to last frame immediately
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const img = new Image();
+    img.onload = () => {
+      resizeCanvas();
+      drawImg(img);
+      loadScreen.classList.add('fade-out');
+      setTimeout(() => loadScreen.remove(), 1000);
+      showCopy(5);
+    };
+    img.src = `frames/ezgif-frame-${pad(TOTAL)}.jpg`;
+    return;
+  }
+
+  for (let i = 0; i < TOTAL; i++) {
+    const img = new Image();
+    img.onload = () => {
+      loadedCount++;
+      const pct = Math.round((loadedCount / TOTAL) * 100);
+      loadFill.style.width = pct + '%';
+      loadPct.textContent  = pct + '%';
+      if (loadedCount >= MIN_LOAD && !ready) launch();
+    };
+    img.onerror = () => loadedCount++;
+    img.src = `frames/ezgif-frame-${pad(i + 1)}.jpg`;
+    imgs[i] = img;
+  }
+}
+
+function launch() {
+  ready = true;
+  resizeCanvas();
+  renderFrame(0);
+
+  setTimeout(() => {
+    loadScreen.classList.add('fade-out');
+    setTimeout(() => loadScreen.remove(), 1000);
+  }, 350);
+
+  showCopy(0);
+  initScrollTrigger();
+  requestAnimationFrame(tick);
+}
+
+// ── GO ────────────────────────────────────────────────
+preloadAll();
+</script>
+</body>
+</html>
