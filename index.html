@@ -69,14 +69,12 @@
 
     /* ── SCROLL CONTAINER ── */
     #scroll-container {
-      height: 600vh;
-      position: relative;
+      /* height managed by GSAP pin spacer — no fixed height needed */
     }
 
     /* ── STICKY FRAME ── */
     #sticky-frame {
-      position: sticky;
-      top: 0;
+      /* pinned by ScrollTrigger, not CSS sticky */
       height: 100vh;
       overflow: hidden;
       background: var(--charcoal);
@@ -591,10 +589,13 @@ function updateCopy(p) {
 // ── SCROLLTRIGGER (Phase 3 + 4) ───────────────────────
 function initScrollTrigger() {
   ScrollTrigger.create({
-    trigger : '#scroll-container',
-    start   : 'top top',
-    end     : 'bottom bottom',
-    scrub   : 1.2,           // smooth 1.2s lag — cinematic weight
+    trigger      : '#sticky-frame',
+    start        : 'top top',
+    // pin for 5× the viewport height of scroll travel (same total as 600vh was)
+    end          : () => '+=' + window.innerHeight * 5,
+    pin          : true,          // GSAP pins the element and adds its own spacer
+    anticipatePin: 1,
+    scrub        : 1.2,
     onUpdate(self) {
       const p = self.progress;
 
